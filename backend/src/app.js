@@ -18,7 +18,7 @@ app.set('trust proxy', 1);
 app.use(helmet());
 
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
-  .split(',').map((o) => o.trim());
+  .split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -34,6 +34,10 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use('/api', generalRateLimiter);
+
+app.get('/', (req, res) => {
+  res.json({ success: true, status: 'ok', message: 'PassVault API is running' });
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
